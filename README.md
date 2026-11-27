@@ -1,0 +1,41 @@
+# Citizen Service Request Tracker
+
+![CI](https://github.com/sizwendlovu01/Citizen-Request-Tracker/actions/workflows/ci.yml/badge.svg)
+
+A web app where citizens report problems like potholes and water leaks to their municipality, get a reference number, and track the request until it is fixed. Municipal staff manage every request, and every status change is recorded.
+
+> Work in progress.
+
+## Tech stack
+
+- C# and ASP.NET Core Razor Pages on .NET 10
+- Entity Framework Core with SQLite
+- Bootstrap 5
+- xUnit for unit tests
+- GitHub Actions for continuous integration
+
+## Project structure
+
+```
+CitizenTracker.sln
+src/CitizenTracker.Web/      the website (Razor Pages)
+tests/CitizenTracker.Tests/  the unit tests
+```
+
+## Run it locally
+
+You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+
+```powershell
+git clone https://github.com/sizwendlovu01/Citizen-Request-Tracker.git
+cd Citizen-Request-Tracker
+dotnet run --project src/CitizenTracker.Web --launch-profile http
+```
+
+Then open http://localhost:5137.
+
+## Run the tests
+
+```powershell
+dotnet test
+```
