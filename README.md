@@ -22,6 +22,18 @@ src/CitizenTracker.Web/      the website (Razor Pages)
 tests/CitizenTracker.Tests/  the unit tests
 ```
 
+## Data model
+
+**ServiceRequest:** one reported problem. Reference number (unique), citizen contact details, category, description, location, ward, status, assigned team, created and updated times (UTC).
+
+**StatusHistory:** one row per status change (from, to, who, when, note). Rows are only ever added, never edited or deleted, so this is the audit trail.
+
+Status workflow: `Submitted -> Assigned -> In progress -> Resolved`.
+
+Enums are stored as text so the data is readable. There are indexes on `ReferenceNumber` (unique), `Status` and `CreatedAt`. User accounts use ASP.NET Core Identity tables in the same database.
+
+The app creates and upgrades the SQLite database on startup, so there is no manual database setup.
+
 ## Run it locally
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
