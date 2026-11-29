@@ -34,6 +34,16 @@ Enums are stored as text so the data is readable. There are indexes on `Referenc
 
 The app creates and upgrades the SQLite database on startup, so there is no manual database setup.
 
+## Business rules
+
+All rules live in `Services/RequestService.cs`, not in the pages, so they are tested once and every page gets the same behaviour.
+
+- A new request gets a reference like `SR-2026-00001`, built from its database Id inside one transaction.
+- Status can only move one step forward: `Submitted -> Assigned -> In progress -> Resolved`.
+- Moving to Assigned needs a team. Moving to Resolved needs a note. Every change records who made it.
+- The status change and its history row are saved together, so the audit trail can never miss a change.
+- Rule failures come back as a `ServiceResult` with a clear message instead of an exception.
+
 ## Run it locally
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
