@@ -1,0 +1,64 @@
+@page
+@model CitizenTracker.Web.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Sign up";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <h1 class="mb-3">Create an account</h1>
+        <p>Citizens need an account to report a problem and see all their requests in one place.</p>
+
+        <form method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="notice notice-strong"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.FullName" class="form-label"></label>
+                <input asp-for="Input.FullName" class="form-control" autocomplete="name" />
+                <span asp-validation-for="Input.FullName" class="field-error"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label"></label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Input.Email" class="field-error"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Phone" class="form-label"></label>
+                <input asp-for="Input.Phone" class="form-control" autocomplete="tel" inputmode="numeric" />
+                <div class="form-text">Saves you typing it when you report a problem.</div>
+                <span asp-validation-for="Input.Phone" class="field-error"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label"></label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+                <div class="form-text">At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.</div>
+                <span asp-validation-for="Input.Password" class="field-error"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Input.ConfirmPassword" class="field-error"></span>
+            </div>
+
+            <fieldset class="border border-dark p-3 mb-4">
+                <legend class="fs-6 fw-bold float-none w-auto px-1 mb-0">Municipal staff only</legend>
+                <div class="form-check mb-2">
+                    <input asp-for="Input.IsStaff" class="form-check-input" />
+                    <label asp-for="Input.IsStaff" class="form-check-label"></label>
+                </div>
+                <label asp-for="Input.StaffCode" class="form-label"></label>
+                <input asp-for="Input.StaffCode" class="form-control" autocomplete="off" />
+                <div class="form-text">Your supervisor gives you this code. Leave it empty if you are a citizen.</div>
+                <span asp-validation-for="Input.StaffCode" class="field-error"></span>
+            </fieldset>
+
+            <button type="submit" class="btn btn-dark w-100">Create account</button>
+        </form>
+
+        <p class="mt-3">Already have an account? <a asp-page="/Account/Login">Log in</a></p>
+    </div>
+</div>

@@ -44,6 +44,17 @@ All rules live in `Services/RequestService.cs`, not in the pages, so they are te
 - The status change and its history row are saved together, so the audit trail can never miss a change.
 - Rule failures come back as a `ServiceResult` with a clear message instead of an exception.
 
+## Accounts and roles
+
+Logins use ASP.NET Core Identity, so passwords are hashed and never stored as text. There are two roles:
+
+- **Citizen:** anyone can sign up.
+- **Staff:** signing up as staff needs the staff sign-up code from `appsettings.json` (`Staff:SignUpCode`). In a real deployment this would be set as a secret on the server, not in the file.
+
+Which role can open which folder of pages is set in one place in `Program.cs` (`AuthorizeFolder`). After 5 wrong passwords an account is locked for a few minutes.
+
+The design is plain black and white.
+
 ## Run it locally
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).

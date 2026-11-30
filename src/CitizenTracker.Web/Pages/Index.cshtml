@@ -1,10 +1,27 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="row justify-content-center">
+    <div class="col-lg-8 py-md-4">
+        <h1 class="display-5 fw-bold mb-3">Report a problem. Follow it until it's fixed.</h1>
+        <p class="lead">
+            Potholes, water leaks, broken streetlights, power outages, rubbish that wasn't collected:
+            report a problem in your area and you get a reference number straight away. Use it to see
+            exactly where your request is, from submitted to assigned, in progress and resolved.
+            Municipal staff manage every request in the same system, and every change is recorded.
+        </p>
+
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <p>
+                You need a free account to report a problem, so all your requests are kept in one place.
+            </p>
+            <p>
+                <a asp-page="/Account/Register">Create an account</a> or <a asp-page="/Account/Login">log in</a>.
+            </p>
+        }
+    </div>
 </div>
