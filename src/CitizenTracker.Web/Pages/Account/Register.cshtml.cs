@@ -104,6 +104,6 @@ public class RegisterModel : PageModel
         await _userManager.AddToRoleAsync(user, Input.IsStaff ? Roles.Staff : Roles.Citizen);
         await _signInManager.SignInAsync(user, isPersistent: false);
 
-        return RedirectToPage("/Index");
+        return Input.IsStaff ? RedirectToPage("/Index") : RedirectToPage("/MyRequests/Index");
     }
 }

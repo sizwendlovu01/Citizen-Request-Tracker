@@ -14,10 +14,19 @@
             Municipal staff manage every request in the same system, and every change is recorded.
         </p>
 
+        <div class="d-grid gap-3 d-sm-flex my-4">
+            @if (!User.IsInRole(Roles.Staff))
+            {
+                <a class="btn btn-dark btn-lg px-4" asp-page="/Report/Create">Report a problem</a>
+            }
+            <a class="btn btn-outline-dark btn-lg px-4" asp-page="/Track/Index">Track my request</a>
+        </div>
+
         @if (User.Identity?.IsAuthenticated != true)
         {
             <p>
                 You need a free account to report a problem, so all your requests are kept in one place.
+                Anyone can track a request with its reference number, no account needed.
             </p>
             <p>
                 <a asp-page="/Account/Register">Create an account</a> or <a asp-page="/Account/Login">log in</a>.

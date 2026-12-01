@@ -1,0 +1,4 @@
+@model RequestStatus
+@* One badge style per status, getting darker as the request progresses.
+   The text is always shown, so the shade is never the only signal. *@
+<span class="status-badge status-@Model">@Model.GetDisplayName()</span>

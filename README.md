@@ -55,6 +55,13 @@ Which role can open which folder of pages is set in one place in `Program.cs` (`
 
 The design is plain black and white.
 
+## Reporting and tracking
+
+- **Report a problem** (citizens only): pick a category, describe it, give the location and ward. The form follows Post/Redirect/Get, so refreshing the confirmation page never submits the request twice.
+- **Confirmation:** shows the new reference number straight away.
+- **My requests:** a citizen sees only their own requests.
+- **Track a request** (anyone, no login): type a reference like `SR-2026-00001`. Spaces and lower case are fine. The page only shows the category, location, status and history. The citizen's name, phone and email never reach the public page (POPIA).
+
 ## Run it locally
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).

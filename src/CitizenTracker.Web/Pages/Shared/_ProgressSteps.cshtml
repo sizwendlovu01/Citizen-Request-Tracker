@@ -1,0 +1,13 @@
+@model RequestStatus
+@* The 4-step progress bar: Submitted, Assigned, In progress, Resolved.
+   Steps before the current one are "done", the current one is highlighted, later ones are dashed. *@
+<ol class="progress-steps">
+    @foreach (var step in Enum.GetValues<RequestStatus>())
+    {
+        var state = step < Model ? "done" : step == Model ? "current" : "todo";
+        <li class="@state" aria-current="@(step == Model ? "step" : null)">
+            @step.GetDisplayName()
+            <span class="visually-hidden">@(state == "done" ? "(done)" : state == "current" ? "(current step)" : "(not yet)")</span>
+        </li>
+    }
+</ol>

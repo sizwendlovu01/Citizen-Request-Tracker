@@ -19,7 +19,14 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="mainNav">
+                    @* The menu depends on who is logged in: citizens and staff see different links. *@
                     <ul class="navbar-nav me-auto">
+                        @if (User.IsInRole(Roles.Citizen))
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-page="/Report/Create">Report a problem</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/MyRequests/Index">My requests</a></li>
+                        }
+                        <li class="nav-item"><a class="nav-link" asp-page="/Track/Index">Track a request</a></li>
                     </ul>
                     <ul class="navbar-nav align-items-lg-center gap-2">
                         @if (User.Identity?.IsAuthenticated == true)

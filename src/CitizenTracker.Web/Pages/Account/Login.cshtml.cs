@@ -9,10 +9,12 @@ namespace CitizenTracker.Web.Pages.Account;
 public class LoginModel : PageModel
 {
     private readonly SignInManager<AppUser> _signInManager;
+    private readonly UserManager<AppUser> _userManager;
 
-    public LoginModel(SignInManager<AppUser> signInManager)
+    public LoginModel(SignInManager<AppUser> signInManager, UserManager<AppUser> userManager)
     {
         _signInManager = signInManager;
+        _userManager = userManager;
     }
 
     [BindProperty]
@@ -70,6 +72,13 @@ public class LoginModel : PageModel
             return LocalRedirect(ReturnUrl);
         }
 
-        return RedirectToPage("/Index");
+        // The login cookie only takes effect on the next request, so look up the role directly.
+        var user = await _userManager.FindByEmailAsync(email);
+        if (user != null && await _userManager.IsInRoleAsync(user, Roles.Staff))
+        {
+            return RedirectToPage("/Index");
+        }
+
+        return RedirectToPage("/MyRequests/Index");
     }
 }

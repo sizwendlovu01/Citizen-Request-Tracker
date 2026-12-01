@@ -1,0 +1,18 @@
+@page
+@model CitizenTracker.Web.Pages.Report.ConfirmationModel
+@{
+    ViewData["Title"] = "Request submitted";
+}
+
+<div class="text-center py-4">
+    <h1 class="mb-3">Thank you. Your problem has been reported.</h1>
+    <p class="mb-2">Your reference number is</p>
+    <p class="reference-number">@Model.ReferenceNumber</p>
+    <p class="fw-bold mt-3">Save this number to track your request.</p>
+    <p>It is also listed under My requests whenever you log in.</p>
+
+    <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center mt-4">
+        <a class="btn btn-dark btn-lg" asp-page="/Track/Index" asp-route-ref="@Model.ReferenceNumber">Track it now</a>
+        <a class="btn btn-outline-dark btn-lg" asp-page="/MyRequests/Index">My requests</a>
+    </div>
+</div>

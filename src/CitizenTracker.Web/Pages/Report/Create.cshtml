@@ -1,0 +1,68 @@
+@page
+@model CitizenTracker.Web.Pages.Report.CreateModel
+@{
+    ViewData["Title"] = "Report a problem";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="mb-3">Report a problem</h1>
+        <p>Tell us what is wrong and where. You will get a reference number straight away.</p>
+
+        @* novalidate turns off the browser's own checks, so every rule is checked on the server. *@
+        <form method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="notice notice-strong"></div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Input.CitizenName" class="form-label"></label>
+                    <input asp-for="Input.CitizenName" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="Input.CitizenName" class="field-error"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Input.CitizenPhone" class="form-label"></label>
+                    <input asp-for="Input.CitizenPhone" class="form-control" autocomplete="tel" inputmode="numeric" />
+                    <span asp-validation-for="Input.CitizenPhone" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.CitizenEmail" class="form-label"></label>
+                <input asp-for="Input.CitizenEmail" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Input.CitizenEmail" class="field-error"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8 mb-3">
+                    <label asp-for="Input.Category" class="form-label"></label>
+                    <select asp-for="Input.Category" asp-items="Html.GetEnumSelectList<RequestCategory>()" class="form-select">
+                        <option value="">Choose a category</option>
+                    </select>
+                    <span asp-validation-for="Input.Category" class="field-error"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="Input.Ward" class="form-label"></label>
+                    <input asp-for="Input.Ward" class="form-control" />
+                    <span asp-validation-for="Input.Ward" class="field-error"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Location" class="form-label"></label>
+                <input asp-for="Input.Location" class="form-control" placeholder="e.g. Outside 12 Jacaranda Street, Halfway House" />
+                <span asp-validation-for="Input.Location" class="field-error"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Input.Description" class="form-label"></label>
+                <textarea asp-for="Input.Description" class="form-control" rows="5"></textarea>
+                <div class="form-text">Between 10 and 1000 characters.</div>
+                <span asp-validation-for="Input.Description" class="field-error"></span>
+            </div>
+
+            <button type="submit" class="btn btn-dark btn-lg">Submit report</button>
+        </form>
+
+        <p class="small mt-4">Your phone number and email are only visible to municipal staff. They are never shown on the public tracking page.</p>
+    </div>
+</div>

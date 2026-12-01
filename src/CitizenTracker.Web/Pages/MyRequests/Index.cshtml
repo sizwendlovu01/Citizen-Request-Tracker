@@ -1,0 +1,47 @@
+@page
+@model CitizenTracker.Web.Pages.MyRequests.IndexModel
+@{
+    ViewData["Title"] = "My requests";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">My requests</h1>
+    <a class="btn btn-dark" asp-page="/Report/Create">Report a new problem</a>
+</div>
+
+@if (Model.Requests.Count == 0)
+{
+    <div class="notice">
+        <p class="mb-2">You haven't reported any problems yet.</p>
+        <a asp-page="/Report/Create">Report your first problem</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Reported</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Requests)
+                {
+                    <tr>
+                        <td><a asp-page="/Track/Index" asp-route-ref="@r.ReferenceNumber">@r.ReferenceNumber</a></td>
+                        <td>@r.Category.GetDisplayName()</td>
+                        <td>@r.Location</td>
+                        <td><partial name="_StatusBadge" model="r.Status" /></td>
+                        <td>@SaTime.FormatDate(r.CreatedAt)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="small">Select a reference number to see the progress and full history.</p>
+}
