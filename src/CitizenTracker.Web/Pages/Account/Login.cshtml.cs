@@ -76,7 +76,7 @@ public class LoginModel : PageModel
         var user = await _userManager.FindByEmailAsync(email);
         if (user != null && await _userManager.IsInRoleAsync(user, Roles.Staff))
         {
-            return RedirectToPage("/Index");
+            return RedirectToPage("/Staff/Index");
         }
 
         return RedirectToPage("/MyRequests/Index");

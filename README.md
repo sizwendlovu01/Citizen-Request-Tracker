@@ -60,6 +60,8 @@ The design is plain black and white.
 - **Report a problem** (citizens only): pick a category, describe it, give the location and ward. The form follows Post/Redirect/Get, so refreshing the confirmation page never submits the request twice.
 - **Confirmation:** shows the new reference number straight away.
 - **My requests:** a citizen sees only their own requests.
+- **Staff dashboard** (staff only): counts per status, filters by status, category, ward and reference, and a table of every request.
+- **Request details** (staff only): the citizen's contact details, the full history, and a form to move the request to its next status. The rules in `RequestService` decide whether the change is allowed, and the staff member's own account is recorded as who made it.
 - **Track a request** (anyone, no login): type a reference like `SR-2026-00001`. Spaces and lower case are fine. The page only shows the category, location, status and history. The citizen's name, phone and email never reach the public page (POPIA).
 
 ## Run it locally

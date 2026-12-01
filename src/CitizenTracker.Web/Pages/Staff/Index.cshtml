@@ -1,0 +1,93 @@
+@page
+@model CitizenTracker.Web.Pages.Staff.IndexModel
+@{
+    ViewData["Title"] = "Staff dashboard";
+}
+
+<h1 class="mb-3">Staff dashboard</h1>
+
+@* Summary cards. Each one is a link that filters the table to that status. *@
+<div class="row g-3 mb-4">
+    @foreach (var status in Enum.GetValues<RequestStatus>())
+    {
+        <div class="col-6 col-md-3">
+            <a class="stat-card d-block text-decoration-none" asp-page="/Staff/Index" asp-route-Status="@status">
+                <div class="count">@Model.Counts.GetValueOrDefault(status)</div>
+                <div><partial name="_StatusBadge" model="status" /></div>
+            </a>
+        </div>
+    }
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-6 col-lg-3">
+        <label for="Status" class="form-label">Status</label>
+        <select id="Status" name="Status" class="form-select">
+            <option value="">All statuses</option>
+            @foreach (var s in Enum.GetValues<RequestStatus>())
+            {
+                <option value="@s" selected="@(Model.Status == s)">@s.GetDisplayName()</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <label for="Category" class="form-label">Category</label>
+        <select id="Category" name="Category" class="form-select">
+            <option value="">All categories</option>
+            @foreach (var c in Enum.GetValues<RequestCategory>())
+            {
+                <option value="@c" selected="@(Model.Category == c)">@c.GetDisplayName()</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-8 col-lg-3">
+        <label for="Reference" class="form-label">Reference</label>
+        <input id="Reference" name="Reference" value="@Model.Reference" class="form-control" placeholder="e.g. 00042" />
+    </div>
+    <div class="col-sm-4 col-lg-3 d-flex gap-2">
+        <button type="submit" class="btn btn-dark flex-fill">Filter</button>
+        @if (Model.IsFiltered)
+        {
+            <a class="btn btn-outline-dark flex-fill" asp-page="/Staff/Index">Clear</a>
+        }
+    </div>
+</form>
+
+<p class="small">Showing @Model.Requests.Count request(s), newest first.</p>
+
+@if (Model.Requests.Count == 0)
+{
+    <div class="notice">No requests match these filters.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Category</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Assigned to</th>
+                    <th>Reported</th>
+                    <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Requests)
+                {
+                    <tr>
+                        <td class="text-nowrap">@r.ReferenceNumber</td>
+                        <td>@r.Category.GetDisplayName()</td>
+                        <td>@r.Location</td>
+                        <td><partial name="_StatusBadge" model="r.Status" /></td>
+                        <td>@(r.AssignedTo ?? "Not yet")</td>
+                        <td class="text-nowrap">@SaTime.FormatDate(r.CreatedAt)</td>
+                        <td><a class="btn btn-outline-dark btn-sm" asp-page="/Staff/Details" asp-route-id="@r.Id">View</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

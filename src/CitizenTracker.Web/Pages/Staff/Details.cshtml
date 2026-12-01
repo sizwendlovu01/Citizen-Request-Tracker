@@ -1,0 +1,128 @@
+@page "{id:int}"
+@model CitizenTracker.Web.Pages.Staff.DetailsModel
+@{
+    ViewData["Title"] = Model.Item.ReferenceNumber;
+}
+
+<p><a asp-page="/Staff/Index">Back to the dashboard</a></p>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">@Model.Item.ReferenceNumber</h1>
+    <partial name="_StatusBadge" model="Model.Item.Status" />
+</div>
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="notice notice-strong" role="status">@Model.SuccessMessage</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <section class="border border-dark p-3 mb-4">
+            <h2 class="h5">Request</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Category</dt>
+                <dd class="col-sm-8">@Model.Item.Category.GetDisplayName()</dd>
+
+                <dt class="col-sm-4">Location</dt>
+                <dd class="col-sm-8">@Model.Item.Location</dd>
+
+                <dt class="col-sm-4">Ward</dt>
+                <dd class="col-sm-8">@(Model.Item.Ward?.ToString() ?? "Not given")</dd>
+
+                <dt class="col-sm-4">Description</dt>
+                <dd class="col-sm-8">@Model.Item.Description</dd>
+
+                <dt class="col-sm-4">Assigned to</dt>
+                <dd class="col-sm-8">@(Model.Item.AssignedTo ?? "Not yet")</dd>
+
+                <dt class="col-sm-4">Reported</dt>
+                <dd class="col-sm-8">@SaTime.Format(Model.Item.CreatedAt)</dd>
+
+                <dt class="col-sm-4">Last updated</dt>
+                <dd class="col-sm-8">@SaTime.Format(Model.Item.UpdatedAt)</dd>
+            </dl>
+        </section>
+
+        @* Contact details are shown to staff only, never on the public tracking page. *@
+        <section class="border border-dark p-3 mb-4">
+            <h2 class="h5">Citizen (staff only)</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-4">Name</dt>
+                <dd class="col-sm-8">@Model.Item.CitizenName</dd>
+
+                <dt class="col-sm-4">Phone</dt>
+                <dd class="col-sm-8">@Model.Item.CitizenPhone</dd>
+
+                <dt class="col-sm-4">Email</dt>
+                <dd class="col-sm-8">@(Model.Item.CitizenEmail ?? "Not given")</dd>
+            </dl>
+        </section>
+
+        <h2 class="h5 mb-3">History (audit trail)</h2>
+        <ol class="timeline">
+            @foreach (var h in Model.Item.History)
+            {
+                <li>
+                    <div class="fw-bold">
+                        @(h.FromStatus.HasValue ? h.FromStatus.Value.GetDisplayName() + " to " : "")@h.ToStatus.GetDisplayName()
+                    </div>
+                    <div class="small">@SaTime.Format(h.ChangedAt) by @h.ChangedBy</div>
+                    @if (!string.IsNullOrWhiteSpace(h.Note))
+                    {
+                        <div>@h.Note</div>
+                    }
+                </li>
+            }
+        </ol>
+    </div>
+
+    <div class="col-lg-5">
+        <section class="border border-dark p-3">
+            <h2 class="h5">Update status</h2>
+
+            @if (Model.NextStatus is { } next)
+            {
+                <form method="post" novalidate>
+                    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                    {
+                        <div class="notice notice-strong" role="alert">@Model.ErrorMessage</div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="Input.NewStatus" class="form-label"></label>
+                        @* Only the one allowed next step is offered. The service still checks it. *@
+                        <select asp-for="Input.NewStatus" class="form-select">
+                            <option value="@next">@next.GetDisplayName()</option>
+                        </select>
+                        <span asp-validation-for="Input.NewStatus" class="field-error"></span>
+                    </div>
+
+                    @if (next == RequestStatus.Assigned)
+                    {
+                        <div class="mb-3">
+                            <label asp-for="Input.AssignedTo" class="form-label">Assign to (team or person, required)</label>
+                            <input asp-for="Input.AssignedTo" class="form-control" placeholder="e.g. Roads Team A" />
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="Input.Note" class="form-label">
+                            @(next == RequestStatus.Resolved ? "Note: how was it fixed? (required)" : "Note (optional)")
+                        </label>
+                        <textarea asp-for="Input.Note" class="form-control" rows="3"></textarea>
+                        <div class="form-text">Citizens can see this note on the tracking page.</div>
+                    </div>
+
+                    <p class="small">This change will be recorded in the history under the name on your staff account.</p>
+
+                    <button type="submit" class="btn btn-dark w-100">Save change</button>
+                </form>
+            }
+            else
+            {
+                <p class="mb-0">This request is resolved. Resolved requests can't be changed.</p>
+            }
+        </section>
+    </div>
+</div>

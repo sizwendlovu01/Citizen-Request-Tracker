@@ -15,7 +15,11 @@
         </p>
 
         <div class="d-grid gap-3 d-sm-flex my-4">
-            @if (!User.IsInRole(Roles.Staff))
+            @if (User.IsInRole(Roles.Staff))
+            {
+                <a class="btn btn-dark btn-lg px-4" asp-page="/Staff/Index">Open the staff dashboard</a>
+            }
+            else
             {
                 <a class="btn btn-dark btn-lg px-4" asp-page="/Report/Create">Report a problem</a>
             }
@@ -31,6 +35,7 @@
             <p>
                 <a asp-page="/Account/Register">Create an account</a> or <a asp-page="/Account/Login">log in</a>.
             </p>
+            <p class="small mt-4">Municipal staff: <a asp-page="/Account/Login" asp-route-returnUrl="/Staff">log in to the staff dashboard</a>.</p>
         }
     </div>
 </div>
