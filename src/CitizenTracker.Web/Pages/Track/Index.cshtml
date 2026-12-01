@@ -4,6 +4,15 @@
     ViewData["Title"] = Model.Found != null ? $"Track {Model.Found.ReferenceNumber}" : "Track a request";
 }
 
+@section Head {
+    @* Reload the page every 30 seconds while the request is still open, so the citizen sees
+       status changes without pressing refresh. No JavaScript needed. Stops once it is Resolved. *@
+    @if (Model.Found != null && Model.Found.Status != RequestStatus.Resolved)
+    {
+        <meta http-equiv="refresh" content="30" />
+    }
+}
+
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <h1 class="mb-3">Track a request</h1>

@@ -63,6 +63,7 @@ The design is plain black and white.
 - **Staff dashboard** (staff only): counts per status, filters by status, category, ward and reference, and a table of every request.
 - **Request details** (staff only): the citizen's contact details, the full history, and a form to move the request to its next status. The rules in `RequestService` decide whether the change is allowed, and the staff member's own account is recorded as who made it.
 - **Track a request** (anyone, no login): type a reference like `SR-2026-00001`. Spaces and lower case are fine. The page only shows the category, location, status and history. The citizen's name, phone and email never reach the public page (POPIA).
+- **The tracking page stays fresh:** it tells browsers never to cache it (`Cache-Control: no-store`), and while the request is still open it reloads itself every 30 seconds. So a citizen watching the page sees a status change without pressing refresh.
 
 ## Run it locally
 

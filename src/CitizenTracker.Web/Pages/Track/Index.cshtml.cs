@@ -6,6 +6,9 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace CitizenTracker.Web.Pages.Track;
 
 // Public page: anyone with a reference number can track a request, no login needed.
+// NoStore tells the browser (and any proxy) never to keep a cached copy of this page,
+// so a refresh always asks the server, which always reads the database (AsNoTracking).
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public class IndexModel : PageModel
 {
     private readonly IRequestService _requests;
