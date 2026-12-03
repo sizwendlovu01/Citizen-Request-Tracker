@@ -96,8 +96,29 @@ dotnet test
 
 The tests in `tests/CitizenTracker.Tests/RequestServiceTests.cs` run `RequestService` against a real in-memory SQLite database. They check reference numbers, the first history row, valid and invalid status moves, and that a rejected move saves nothing. They also check `StatusRules.CanMove` for all 16 status pairs.
 
+## Deploy (Vercel)
+
+The app runs on Vercel's Container runtime (in beta), which builds the `Dockerfile` in the project root:
+
+1. In Vercel, choose **Add New > Project** and import this GitHub repository.
+2. Vercel finds the root `Dockerfile` and selects the **Container** preset. Leave the other settings as they are and deploy.
+
+Every push to `main` then deploys again automatically.
+
+To try the same image locally (needs Docker):
+
+```powershell
+docker build -t citizentracker .
+docker run --rm -p 8080:80 citizentracker
+```
+
+Then open http://localhost:8080.
+
+**Limitation (demo only):** on Vercel the file system is read-only except `/tmp`, so the SQLite file lives in `/tmp`. Vercel stops an instance after about 5 minutes without traffic, and the next visit starts a new one with fresh demo data. Changes and new accounts are therefore temporary, and two instances running at the same time do not share data. For real use, the next step is a hosted database such as PostgreSQL: switch `UseSqlite` to `UseNpgsql`, create a new migration and set the connection string as a Vercel environment variable.
+
 ## What I'd add next
 
+- A hosted PostgreSQL database so data survives restarts on Vercel.
 - Password reset and email confirmation for accounts.
 - SMS notifications when a request changes status.
 - Duplicate detection: warn when a similar request already exists near the same location.
