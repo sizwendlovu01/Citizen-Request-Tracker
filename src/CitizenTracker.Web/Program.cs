@@ -46,24 +46,11 @@ builder.Services.AddScoped<IRequestService, RequestService>();
 
 var app = builder.Build();
 
-// ---------- Startup: create or upgrade the database and make sure the roles exist ----------
+// ---------- Startup: create/upgrade the database and add demo data ----------
 
 using (var scope = app.Services.CreateScope())
 {
-    // Applies any migrations not yet applied, creating the SQLite file if needed.
-    // This is why a fresh clone needs no manual database setup.
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    await db.Database.MigrateAsync();
-
-    // Sign-up puts every new user in a role, so both roles must exist first.
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    foreach (var role in new[] { Roles.Staff, Roles.Citizen })
-    {
-        if (!await roleManager.RoleExistsAsync(role))
-        {
-            await roleManager.CreateAsync(new IdentityRole(role));
-        }
-    }
+    await SeedData.InitializeAsync(scope.ServiceProvider);
 }
 
 // ---------- The pipeline every web request passes through, in order ----------

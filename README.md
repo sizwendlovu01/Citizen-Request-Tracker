@@ -2,68 +2,77 @@
 
 ![CI](https://github.com/sizwendlovu01/Citizen-Request-Tracker/actions/workflows/ci.yml/badge.svg)
 
-A web app where citizens report problems like potholes and water leaks to their municipality, get a reference number, and track the request until it is fixed. Municipal staff manage every request, and every status change is recorded.
+Citizens report problems like potholes and water leaks to their municipality, get a reference number, and track the request until it is fixed. Municipal staff manage every request, and every status change is recorded in an audit trail.
 
-> Work in progress.
+Built with C#, ASP.NET Core Razor Pages (.NET 10), Entity Framework Core and SQLite.
 
-## Tech stack
+> Demo project. All names, phone numbers and addresses in the app are fictional.
 
-- C# and ASP.NET Core Razor Pages on .NET 10
-- Entity Framework Core with SQLite
-- Bootstrap 5
-- xUnit for unit tests
-- GitHub Actions for continuous integration
+## Features
 
-## Project structure
+**Citizens**
+- Sign up and log in.
+- Report a problem (category, location, ward, description) and get a reference number such as `SR-2026-00042` straight away.
+- See all their own requests under **My requests**.
+
+**Anyone (no login)**
+- Track a request by reference number: current status, a 4-step progress bar and the history of updates.
+- The tracking page refreshes itself every 30 seconds until the request is resolved. It never shows the citizen's name, phone number or email.
+
+**Municipal staff**
+- Sign up with a staff sign-up code, then log in.
+- Dashboard with counts per status, filters (status, category, reference) and a table of all requests, newest first.
+- Open a request, see the citizen's contact details and the full history, and move it to the next status.
+
+## Demo accounts
+
+Created automatically on first run (test accounts for the fictional demo only):
+
+| Role | Email | Password |
+|---|---|---|
+| Staff | `staff@demo.test` | `Demo@12345` |
+| Citizen | `citizen@demo.test` | `Demo@12345` |
+
+Staff sign-up code for new staff accounts: `DEMO-STAFF-2026` (set in `appsettings.json`, under `Staff:SignUpCode`). In a real deployment this code would be a secret set on the server, not stored in the repository.
+
+## Status rules
 
 ```
-CitizenTracker.sln
-src/CitizenTracker.Web/      the website (Razor Pages)
-tests/CitizenTracker.Tests/  the unit tests
+Submitted -> Assigned -> In progress -> Resolved
 ```
+
+- A request can only move to the **next** step. Skipping a step, going backwards or changing a resolved request is rejected with a clear message.
+- Moving to **Assigned** requires a team or person.
+- Moving to **Resolved** requires a note explaining the fix.
+- Every change records who made it (taken from the logged-in staff account), when, from what, to what, and the note.
+
+The rule lives in one place: `Services/StatusRules.cs`. `RequestService.UpdateStatusAsync` checks it before saving anything.
+
+## Architecture
+
+```
+Browser
+   |
+Razor Pages (Pages/*)          input, display, redirects; no business rules
+   |
+IRequestService / RequestService   all business rules and validation
+   |
+AppDbContext (EF Core)         ServiceRequests, StatusHistory, Identity tables
+   |
+SQLite file (citizentracker.db)
+```
+
+- **Accounts and roles:** ASP.NET Core Identity. Two roles, `Citizen` and `Staff`. `Program.cs` protects whole folders: `/Staff` needs the Staff role, and `/Report` and `/MyRequests` need the Citizen role.
+- **Atomic updates:** the status change and its history row are saved in one `SaveChangesAsync` call, which EF Core runs as a single transaction. Both are saved or neither is.
+- **Privacy (POPIA):** the public tracking page copies only safe fields (reference, category, location, status, history dates and notes) into its own view object. Contact details are shown to staff only.
 
 ## Data model
 
-**ServiceRequest:** one reported problem. Reference number (unique), citizen contact details, category, description, location, ward, status, assigned team, created and updated times (UTC).
+**ServiceRequest:** Id, ReferenceNumber (unique), CitizenName, CitizenPhone, CitizenEmail, CitizenUserId, Category, Description, Location, Ward, Status, AssignedTo, CreatedAt, UpdatedAt.
 
-**StatusHistory:** one row per status change (from, to, who, when, note). Rows are only ever added, never edited or deleted, so this is the audit trail.
+**StatusHistory:** Id, ServiceRequestId, FromStatus, ToStatus, ChangedBy, ChangedAt, Note. Rows are only ever added.
 
-Status workflow: `Submitted -> Assigned -> In progress -> Resolved`.
-
-Enums are stored as text so the data is readable. There are indexes on `ReferenceNumber` (unique), `Status` and `CreatedAt`. User accounts use ASP.NET Core Identity tables in the same database.
-
-The app creates and upgrades the SQLite database on startup, so there is no manual database setup.
-
-## Business rules
-
-All rules live in `Services/RequestService.cs`, not in the pages, so they are tested once and every page gets the same behaviour.
-
-- A new request gets a reference like `SR-2026-00001`, built from its database Id inside one transaction.
-- Status can only move one step forward: `Submitted -> Assigned -> In progress -> Resolved`.
-- Moving to Assigned needs a team. Moving to Resolved needs a note. Every change records who made it.
-- The status change and its history row are saved together, so the audit trail can never miss a change.
-- Rule failures come back as a `ServiceResult` with a clear message instead of an exception.
-
-## Accounts and roles
-
-Logins use ASP.NET Core Identity, so passwords are hashed and never stored as text. There are two roles:
-
-- **Citizen:** anyone can sign up.
-- **Staff:** signing up as staff needs the staff sign-up code from `appsettings.json` (`Staff:SignUpCode`). In a real deployment this would be set as a secret on the server, not in the file.
-
-Which role can open which folder of pages is set in one place in `Program.cs` (`AuthorizeFolder`). After 5 wrong passwords an account is locked for a few minutes.
-
-The design is plain black and white.
-
-## Reporting and tracking
-
-- **Report a problem** (citizens only): pick a category, describe it, give the location and ward. The form follows Post/Redirect/Get, so refreshing the confirmation page never submits the request twice.
-- **Confirmation:** shows the new reference number straight away.
-- **My requests:** a citizen sees only their own requests.
-- **Staff dashboard** (staff only): counts per status, filters by status, category, ward and reference, and a table of every request.
-- **Request details** (staff only): the citizen's contact details, the full history, and a form to move the request to its next status. The rules in `RequestService` decide whether the change is allowed, and the staff member's own account is recorded as who made it.
-- **Track a request** (anyone, no login): type a reference like `SR-2026-00001`. Spaces and lower case are fine. The page only shows the category, location, status and history. The citizen's name, phone and email never reach the public page (POPIA).
-- **The tracking page stays fresh:** it tells browsers never to cache it (`Cache-Control: no-store`), and while the request is still open it reloads itself every 30 seconds. So a citizen watching the page sees a status change without pressing refresh.
+Enums are stored as text. There are indexes on `ReferenceNumber` (unique), `Status` and `CreatedAt`. Times are stored in UTC and shown in South African time (UTC+2).
 
 ## Run it locally
 
@@ -75,10 +84,21 @@ cd Citizen-Request-Tracker
 dotnet run --project src/CitizenTracker.Web --launch-profile http
 ```
 
-Then open http://localhost:5137.
+Open http://localhost:5137. On startup the app creates the SQLite database, applies the migrations and adds the demo data. No manual setup is needed.
+
+To start again with fresh demo data, stop the app and delete `src/CitizenTracker.Web/citizentracker.db`.
 
 ## Run the tests
 
 ```powershell
 dotnet test
 ```
+
+The tests in `tests/CitizenTracker.Tests/RequestServiceTests.cs` run `RequestService` against a real in-memory SQLite database. They check reference numbers, the first history row, valid and invalid status moves, and that a rejected move saves nothing. They also check `StatusRules.CanMove` for all 16 status pairs.
+
+## What I'd add next
+
+- Password reset and email confirmation for accounts.
+- SMS notifications when a request changes status.
+- Duplicate detection: warn when a similar request already exists near the same location.
+- Paging on the staff dashboard for large numbers of requests.
