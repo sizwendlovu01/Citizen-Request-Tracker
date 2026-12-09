@@ -101,7 +101,7 @@ The tests in `tests/CitizenTracker.Tests/RequestServiceTests.cs` run `RequestSer
 The app runs on Vercel's Container runtime (in beta), which builds the `Dockerfile` in the project root:
 
 1. In Vercel, choose **Add New > Project** and import this GitHub repository.
-2. Vercel finds the root `Dockerfile` and selects the **Container** preset. Leave the other settings as they are and deploy.
+2. `vercel.json` sets the framework to `container`, so Vercel builds the root `Dockerfile` whatever preset the project was created with. Leave the other settings as they are and deploy.
 
 Every push to `main` then deploys again automatically.
 
