@@ -243,3 +243,9 @@ a {
 .table thead th {
     border-bottom-width: 2px;
 }
+
+/* Keeps screen-reader-only text inside the table's scroll box. Without this it can make
+   the whole page wider than a phone screen. */
+.table-responsive {
+    position: relative;
+}
