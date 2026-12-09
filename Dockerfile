@@ -25,6 +25,11 @@ COPY --from=build /app .
 ENV ConnectionStrings__DefaultConnection="Data Source=/tmp/citizentracker.db" \
     HOME=/tmp
 
+# Vercel handles HTTPS and passes requests on as plain HTTP, with the original scheme in the
+# X-Forwarded-Proto header. This built-in ASP.NET Core switch trusts that header, so the app
+# knows the visitor used https: redirects stay on https and the login cookie is marked Secure.
+ENV ASPNETCORE_FORWARDEDHEADERS_ENABLED=true
+
 # Vercel sends traffic to port 80 unless the PORT setting says otherwise.
 EXPOSE 80
 ENTRYPOINT ["sh", "-c", "ASPNETCORE_HTTP_PORTS=${PORT:-80} exec dotnet CitizenTracker.Web.dll"]
